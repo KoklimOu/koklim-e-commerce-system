@@ -9,7 +9,7 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
 
-    <groupId>co.istad.chanchhaya</groupId>
+    <groupId>kh.gov.mptc.koklim</groupId>
     <artifactId>ecommerce-system</artifactId>
     <version>0.0.1-SNAPSHOT</version>
 
@@ -39,182 +39,182 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>common-rocketmq</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>common-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>common-domain</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>common-restapi</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>common-persistence</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>order-domain-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>order-application-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>order-service-messaging</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>order-service-persistence</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>order-service-restapi</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>order-service-main</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-domain-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-application-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-service-main</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-service-persistence</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-service-restapi</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-service-messaging</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>customer-service-client</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>business-domain-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>business-application-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>business-service-main</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>business-service-persistence</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>payment-domain-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>payment-application-service</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>payment-service-persistence</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>payment-service-main</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>payment-service-messaging</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>user-main</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>user-controller</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>user-entity</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>co.istad.chanchhaya</groupId>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>user-biz</artifactId>
                 <version>${project.version}</version>
             </dependency>

@@ -4,7 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>co.istad.chanchhaya</groupId>
+        <groupId>kh.gov.mptc.koklim</groupId>
         <artifactId>user-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
@@ -18,7 +18,7 @@
     <dependencies>
 
         <dependency>
-            <groupId>co.istad.chanchhaya</groupId>
+            <groupId>kh.gov.mptc.koklim</groupId>
             <artifactId>user-controller</artifactId>
         </dependency>
 
