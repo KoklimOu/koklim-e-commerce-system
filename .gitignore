@@ -4,6 +4,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 /logs/
+/infra/rocketmq-dashboard/*.jar
 
 ### STS ###
 .apt_generated
