@@ -35,6 +35,7 @@ Postgres volume too).
 | Redis                | 6379 |
 | Nacos console/API    | 8848 |
 | RocketMQ nameserver   | 9876 |
+| RocketMQ dashboard    | 8180 |
 | Keycloak             | 8888 |
 
 ## Keycloak

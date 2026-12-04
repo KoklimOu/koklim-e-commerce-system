@@ -18,24 +18,30 @@ spring:
     gateway:
       server:
         webflux:
-#          routes:
-#            - id: swagger-ui
-#              uri: http://localhost:8585
-#              predicates:
-#                - Path=/swagger-ui/**
-#              filters:
-#                - RewritePath=/swagger-ui/?(?<segment>.*), /swagger-ui/$\{segment}
+          routes:
+            - id: order-service-docs
+              uri: lb://order-service
+              predicates:
+                - Path=/order-service/v3/api-docs
+              filters:
+                - RewritePath=/order-service/(?<segment>.*), /$\{segment}
+            - id: customer-service-docs
+              uri: lb://customer-service
+              predicates:
+                - Path=/customer-service/v3/api-docs
+              filters:
+                - RewritePath=/customer-service/(?<segment>.*), /$\{segment}
+            - id: user-service-docs
+              uri: lb://user-service
+              predicates:
+                - Path=/user-service/v3/api-docs
+              filters:
+                - RewritePath=/user-service/(?<segment>.*), /$\{segment}
 #            - id: vuejs
 #              uri: http://[::1]:5173 #http://localhost:5173
 #              #uri: http://localhost:3000
 #              predicates:
 #                - Path=/**
-#            - id: order-service
-#              uri: lb://order-service # lb=load balance, order-service is application name
-#              predicates:
-#                - Path=/mptc-order-service/**
-#              filters:
-#                - RewritePath=/mptc-order-service/?(?<segment>.*), /$\{segment}
           discovery:
             locator:
               enabled: true # enable to work with nacos service discovery
@@ -50,6 +56,7 @@ spring:
         namespace: ${spring.profiles.active}
       discovery:
         namespace: ${spring.profiles.active}
+        ip: 127.0.0.1
       username: nacos
       password: qwer
       server-addr: 127.0.0.1:8848

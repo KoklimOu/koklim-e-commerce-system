@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "Order Service",
+    "description": "Requests for order-service (kh.gov.mptc.koklim.ecommerce.order).\n\nSecurity: all endpoints require a JWT bearer token except GET /nacos/config, which is permitAll. Tokens are issued by Keycloak at the realm configured in `spring.security.oauth2.resourceserver.jwt.issuer-uri` (http://localhost:8888/realms/ecommerce in the dev profile).\n\nRun \"Get Access Token\" first — it saves the token into the `access_token` collection variable, which every other request uses as its Bearer token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8550", "type": "string" },
+    { "key": "keycloakUrl", "value": "http://localhost:8888", "type": "string" },
+    { "key": "realm", "value": "ecommerce", "type": "string" },
+    { "key": "client_id", "value": "ecommerce-postman", "type": "string" },
+    { "key": "client_secret", "value": "", "type": "string" },
+    { "key": "username", "value": "testuser", "type": "string" },
+    { "key": "password", "value": "Passw0rd!", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "seedCustomerId", "value": "8e44ec0f-8072-453b-b0aa-7c82beb2009b", "type": "string" },
+    { "key": "seedBusinessId", "value": "e5da57c8-4d5e-4c9c-9af1-422d4344f93b", "type": "string" },
+    { "key": "seedProductId", "value": "798c9028-7857-47e4-b8e2-64171eb58036", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{access_token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get Access Token (Keycloak)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password", "type": "text" },
+                { "key": "client_id", "value": "{{client_id}}", "type": "text" },
+                { "key": "client_secret", "value": "{{client_secret}}", "type": "text" },
+                { "key": "username", "value": "{{username}}", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+              "host": ["{{keycloakUrl}}"],
+              "path": ["realms", "{{realm}}", "protocol", "openid-connect", "token"]
+            },
+            "description": "Password-grant token request against Keycloak. Fill in client_id/client_secret/username/password collection variables for your dev realm. On success, saves the token to {{access_token}} for use by every other request in this collection."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', body.access_token);",
+                  "    pm.test('access_token saved', function () {",
+                  "        pm.expect(body.access_token).to.be.a('string');",
+                  "    });",
+                  "} else {",
+                  "    pm.test('token request failed', function () {",
+                  "        pm.expect.fail('Status ' + pm.response.code + ': ' + pm.response.text());",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerId}}\",\n  \"businessId\": \"{{seedBusinessId}}\",\n  \"orderAddress\": {\n    \"street\": \"123 Main St\",\n    \"postalCode\": \"12000\",\n    \"city\": \"Phnom Penh\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"{{seedProductId}}\",\n      \"quantity\": 1,\n      \"price\": 120.00,\n      \"subTotal\": 120.00\n    }\n  ],\n  \"price\": 120.00\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Creates an order. Requires a valid Bearer token (see Auth folder). Body maps to OrderCreateRequest: customerId, businessId, orderAddress{street,postalCode,city}, items[{productId,quantity,price,subTotal}], price are all required. Returns 201 with { \"orderId\": <uuid> }.\n\ncustomerId/businessId/productId must already exist in order-service's own local read-model (populated via events from customer-service/business-service) — random GUIDs will fail with a 400 \"Could not find customer/business with ID\" error. The seedCustomerId/seedBusinessId/seedProductId variables below point at rows actually seeded in db_order (testcustomer01 / active business / Office Chair @ $120.00)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has orderId', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('orderId');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nacos Config",
+      "item": [
+        {
+          "name": "Get Config (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{baseUrl}}/nacos/config",
+              "host": ["{{baseUrl}}"],
+              "path": ["nacos", "config"]
+            },
+            "description": "Permit-all endpoint exposing NacosConfigProps (serviceName, serviceBasicInfo, serviceVersion) pulled live from Nacos config. No auth required."
+          }
+        },
+        {
+          "name": "Get Config (secured)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/nacos/config/secured",
+              "host": ["{{baseUrl}}"],
+              "path": ["nacos", "config", "secured"]
+            },
+            "description": "Same payload as the public endpoint plus the caller's raw access token, echoed back. Requires a valid Bearer token."
+          }
+        }
+      ]
+    }
+  ]
+}

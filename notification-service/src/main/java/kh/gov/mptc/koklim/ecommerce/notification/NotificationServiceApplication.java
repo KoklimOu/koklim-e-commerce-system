@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class NotificationServiceApplication {
-    static void main() {
-        SpringApplication.run(NotificationServiceApplication.class);
+    public static void main(String[] args) {
+        SpringApplication.run(NotificationServiceApplication.class, args);
     }
 }

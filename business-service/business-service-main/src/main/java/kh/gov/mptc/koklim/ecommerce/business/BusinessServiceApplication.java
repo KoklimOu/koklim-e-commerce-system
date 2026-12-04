@@ -19,7 +19,7 @@ import java.util.UUID;
 @SpringBootApplication
 public class BusinessServiceApplication {
 
-    static void main(String[] args) {
+    public static void main(String[] args) {
         SpringApplication.run(BusinessServiceApplication.class, args);
     }
 

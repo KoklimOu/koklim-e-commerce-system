@@ -44,7 +44,7 @@
       "enabled": true,
       "serviceAccountClientId": "ecommerce-admin-client",
       "clientRoles": {
-        "realm-management": ["manage-users", "view-users", "query-users"]
+        "realm-management": ["manage-users", "view-users", "query-users", "view-realm"]
       }
     },
     {
