@@ -4,24 +4,26 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+        <groupId>co.istad.chanchhaya</groupId>
         <artifactId>user-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>user-controller</artifactId>
 
-    <!-- Controller layer: HTTP in/out only -->
+    <properties>
+
+    </properties>
+
     <dependencies>
         <dependency>
-            <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+            <groupId>co.istad.chanchhaya</groupId>
             <artifactId>user-biz</artifactId>
-            <version>${project.version}</version>
         </dependency>
-        <!-- Swagger UI: /swagger-ui/index.html, OpenAPI JSON: /v3/api-docs -->
         <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
         </dependency>
     </dependencies>
+
 </project>

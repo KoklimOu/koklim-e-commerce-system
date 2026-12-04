@@ -4,26 +4,25 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
-        <artifactId>e-commerce-system</artifactId>
+        <groupId>co.istad.chanchhaya</groupId>
+        <artifactId>order-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../../pom.xml</relativePath>
     </parent>
 
     <artifactId>order-service-persistence</artifactId>
 
-    <properties>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <dependencies>
+
         <dependency>
-            <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
-            <artifactId>order-application-service</artifactId>
-            <version>${project.version}</version>
+            <groupId>co.istad.chanchhaya</groupId>
+            <artifactId>common-persistence</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>co.istad.chanchhaya</groupId>
+            <artifactId>order-application-service</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
@@ -34,6 +33,7 @@
             <artifactId>spring-boot-starter-data-jpa-test</artifactId>
             <scope>test</scope>
         </dependency>
+
     </dependencies>
 
 </project>

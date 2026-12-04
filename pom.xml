@@ -5,57 +5,222 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
+        <version>4.1.2</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
-    <artifactId>e-commerce-system</artifactId>
+
+    <groupId>co.istad.chanchhaya</groupId>
+    <artifactId>ecommerce-system</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <!--  Build subZmodules - JAR files  -->
+
+    <!-- build submodules - JAR files -->
     <packaging>pom</packaging>
-    <name>e-commerce-system</name>
-    <description>e-commerce-system</description>
     <modules>
         <module>common</module>
         <module>order-service</module>
         <module>customer-service</module>
-        <module>payment-service</module>
         <module>business-service</module>
+        <module>payment-service</module>
         <module>gateway-service</module>
         <module>user-service</module>
+        <module>notification-service</module>
+        <module>common/common-rocketmq</module>
     </modules>
+
     <properties>
         <java.version>25</java.version>
         <mapstruct.version>1.6.3</mapstruct.version>
         <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
-        <spring-cloud.version>2025.1.2</spring-cloud.version>
-        <!-- springdoc 3.x = Spring Boot 4 (2.x is for Boot 3) -->
-        <springdoc.version>3.1.1</springdoc.version>
+        <spring-cloud.version>2025.1.4</spring-cloud.version>
     </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>common-rocketmq</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>common-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
                 <artifactId>common-domain</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
+
             <dependency>
-                <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
-                <artifactId>order-domain-core</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-            </dependency>
-            <dependency>
-                <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+                <groupId>co.istad.chanchhaya</groupId>
                 <artifactId>common-restapi</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>common-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>order-domain-core</artifactId>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-                <version>${springdoc.version}</version>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>order-application-service</artifactId>
+                <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>order-service-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>order-service-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>order-service-restapi</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>order-service-main</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-domain-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-application-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-service-main</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-service-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-service-restapi</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-service-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>customer-service-client</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>business-domain-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>business-application-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>business-service-main</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>business-service-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>payment-domain-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>payment-application-service</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>payment-service-persistence</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>payment-service-main</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>payment-service-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>user-main</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>user-controller</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>user-entity</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>co.istad.chanchhaya</groupId>
+                <artifactId>user-biz</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+
+            <!-- Spring Cloud -->
             <dependency>
                 <groupId>org.springframework.cloud</groupId>
                 <artifactId>spring-cloud-dependencies</artifactId>
@@ -70,6 +235,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+
         </dependencies>
     </dependencyManagement>
 
@@ -79,6 +245,7 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
+
         <dependency>
             <groupId>org.mapstruct</groupId>
             <artifactId>mapstruct</artifactId>
@@ -94,6 +261,7 @@
                 <version>${maven-compiler-plugin.version}</version>
                 <configuration>
                     <release>${java.version}</release>
+
                     <annotationProcessorPaths>
 
                         <!-- 1. Lombok MUST come first -->
@@ -118,25 +286,11 @@
                         </path>
 
                     </annotationProcessorPaths>
+
                 </configuration>
             </plugin>
-
-
-            <plugin>
-                <groupId>com.github.ferstl</groupId>
-                <artifactId>depgraph-maven-plugin</artifactId>
-                <version>4.0.3</version>
-                <configuration>
-                    <createImage>true</createImage>
-                    <reduceEdges>false</reduceEdges>
-                    <scope>compile</scope>
-                    <includes>
-                        <include>kh.gov.mptc.koklim.ecommerce*:*</include>
-                    </includes>
-                </configuration>
-            </plugin>
-
         </plugins>
     </build>
+
 
 </project>

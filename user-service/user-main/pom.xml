@@ -4,20 +4,24 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+        <groupId>co.istad.chanchhaya</groupId>
         <artifactId>user-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>user-main</artifactId>
 
-    <!-- Boot module: main class, config, Nacos. Builds the runnable jar. -->
+    <properties>
+
+    </properties>
+
     <dependencies>
+
         <dependency>
-            <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+            <groupId>co.istad.chanchhaya</groupId>
             <artifactId>user-controller</artifactId>
-            <version>${project.version}</version>
         </dependency>
+
 
         <!-- Nacos Config -->
         <dependency>
@@ -32,17 +36,19 @@
         </dependency>
 
         <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
     </dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-        </plugins>
-    </build>
 </project>

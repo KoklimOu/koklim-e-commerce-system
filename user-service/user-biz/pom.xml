@@ -4,32 +4,28 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+        <groupId>co.istad.chanchhaya</groupId>
         <artifactId>user-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>user-biz</artifactId>
 
-    <!-- Business layer: service, repository, mapper, Keycloak admin client -->
+    <properties>
+
+    </properties>
+
     <dependencies>
         <dependency>
-            <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
+            <groupId>co.istad.chanchhaya</groupId>
             <artifactId>user-entity</artifactId>
-            <version>${project.version}</version>
         </dependency>
 
-        <!-- Official Keycloak admin client: creates users in Keycloak -->
         <dependency>
             <groupId>org.keycloak</groupId>
             <artifactId>keycloak-admin-client</artifactId>
-            <version>${keycloak-admin-client.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
+            <version>26.0.12</version>
         </dependency>
     </dependencies>
+
 </project>

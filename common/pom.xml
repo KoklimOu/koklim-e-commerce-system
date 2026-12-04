@@ -4,16 +4,19 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>kh.gov.mptc.koklim.ecommerce</groupId>
-        <artifactId>e-commerce-system</artifactId>
+        <groupId>co.istad.chanchhaya</groupId>
+        <artifactId>ecommerce-system</artifactId>
         <version>0.0.1-SNAPSHOT</version>
     </parent>
 
     <artifactId>common</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>common-domain</module>
         <module>common-starter</module>
+        <module>common-domain</module>
         <module>common-restapi</module>
+        <module>common-persistence</module>
+        <module>common-core</module>
     </modules>
+
 </project>
