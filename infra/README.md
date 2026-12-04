@@ -14,9 +14,13 @@ mvn -q install -DskipTests             # installs all reactor modules into ~/.m2
 ```bash
 docker compose -f infra/docker-compose.yml up -d   # idempotent, reuses existing volumes
 bash infra/scripts/run-services.sh                  # starts all 7 Spring Boot services
+bash infra/scripts/run-rocketmq-dashboard.sh         # starts the RocketMQ dashboard (not docker, see below)
 ```
 
-Logs: `logs/<module>.log`. Stop everything with `bash infra/scripts/stop-services.sh`.
+Logs: `logs/<module>.log`. Stop a hung service by port with
+`bash infra/scripts/kill-ports.sh [port...]` (no args = kills all 7 service ports) — this
+works regardless of whether a service was started by IntelliJ, `mvn`, or `run-services.sh`,
+unlike `stop-services.sh` which only knows about PIDs it itself recorded.
 Stop infra with `docker compose -f infra/docker-compose.yml down` (add `-v` to wipe the
 Postgres volume too).
 
@@ -35,7 +39,7 @@ Postgres volume too).
 | Redis                | 6379 |
 | Nacos console/API    | 8848 |
 | RocketMQ nameserver   | 9876 |
-| RocketMQ dashboard    | 8180 |
+| RocketMQ dashboard    | 8180 (native host process, not docker — see below) |
 | Keycloak             | 8888 |
 
 ## Keycloak
@@ -60,6 +64,30 @@ directly (changes persist in its own container volume... there currently isn't o
 configured, so a `docker compose down` will reset Keycloak — add a volume on
 `/opt/keycloak/data` if you need the console edits to survive), or edit
 `ecommerce-realm.json` and recreate the container.
+
+## RocketMQ Dashboard runs natively, not in Docker
+
+`infra/rocketmq/broker.conf` sets `brokerIP1 = 127.0.0.1` — the address the broker
+advertises to every client for actual message traffic (not just the nameserver lookup).
+That's correct for `order-service`/`payment-service`/etc., which run on the host, but it
+means a *containerized* dashboard can't use it (`127.0.0.1` inside a container means
+itself, not the broker) — direct broker calls like topic stats or message browsing would
+fail, even though nameserver-level info might still work. `host.docker.internal` was
+tried as a fix but doesn't work either: host-run services can't resolve it without a
+system-level `/etc/hosts` change (no sudo on this machine), and RocketMQ's Netty
+transport ignores the JVM-level `-Djdk.net.hosts.file` workaround.
+
+The actual fix: run the dashboard as a plain host process too, via
+`infra/scripts/run-rocketmq-dashboard.sh`, using the jar at
+`infra/rocketmq-dashboard/rocketmq-dashboard.jar` (gitignored — it's ~128MB, over
+GitHub's 100MB file limit — extracted once from the `apacherocketmq/rocketmq-dashboard`
+image, which is no longer in `docker-compose.yml`; `run-rocketmq-dashboard.sh` prints the
+`docker run` + `docker cp` commands to re-extract it if the jar is ever missing).
+Running on the host, it resolves `127.0.0.1` the same way every other service does, so
+it gets full broker connectivity. One remaining limitation is unrelated to networking:
+the dashboard image targets RocketMQ 5.x and our broker is 4.9.4, so a handful of newer
+admin APIs (e.g. `topic/stats.query`) respond with `request type ... not supported` —
+that's a protocol version mismatch, not a config problem.
 
 ## Known harmless noise
 
