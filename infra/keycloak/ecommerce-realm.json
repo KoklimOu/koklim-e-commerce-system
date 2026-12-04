@@ -1,0 +1,63 @@
+{
+  "realm": "ecommerce",
+  "enabled": true,
+  "sslRequired": "none",
+  "roles": {
+    "realm": [
+      { "name": "CUSTOMER", "description": "Default role for storefront customers" },
+      { "name": "ADMIN", "description": "Back-office administrator" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ecommerce-admin-client",
+      "name": "Keycloak admin client used by user-service (KeycloakAdminClientConfig)",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "authorizationServicesEnabled": false,
+      "secret": "ToetUAbcfwlFTvynB3jLyVhtNYml2KOQqWtL17LaBAcsybTgxS58hm75sk9WQGCOMPN0S8AWUtQ4YSjlFfadH9"
+    },
+    {
+      "clientId": "ecommerce-postman",
+      "name": "OAuth2 login client used by gateway-service",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:8585/login/oauth2/code/ecommerce-postman",
+        "http://localhost:8585/*",
+        "https://oauth.pstmn.io/v1/callback"
+      ],
+      "webOrigins": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-ecommerce-admin-client",
+      "enabled": true,
+      "serviceAccountClientId": "ecommerce-admin-client",
+      "clientRoles": {
+        "realm-management": ["manage-users", "view-users", "query-users"]
+      }
+    },
+    {
+      "username": "testuser",
+      "enabled": true,
+      "email": "testuser@example.com",
+      "emailVerified": true,
+      "firstName": "Test",
+      "lastName": "User",
+      "credentials": [
+        { "type": "password", "value": "Passw0rd!", "temporary": false }
+      ],
+      "realmRoles": ["CUSTOMER"]
+    }
+  ]
+}
