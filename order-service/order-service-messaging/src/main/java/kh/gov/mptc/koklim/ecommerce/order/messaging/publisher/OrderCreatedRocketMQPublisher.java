@@ -28,6 +28,7 @@ public class OrderCreatedRocketMQPublisher implements OrderCreatedMessagePublish
         PaymentRequestModel paymentRequestModel = PaymentRequestModel.builder()
                 .orderId(orderId)
                 .customerId(domainEvent.getOrder().getCustomerId().value().toString())
+                .price(domainEvent.getOrder().getPrice().getAmount())
                 .paymentOrderStatus(PaymentOrderStatus.PENDING)
                 .build();
 
