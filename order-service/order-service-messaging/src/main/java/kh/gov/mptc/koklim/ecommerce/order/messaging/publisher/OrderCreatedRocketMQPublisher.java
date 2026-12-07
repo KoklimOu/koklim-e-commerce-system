@@ -3,6 +3,7 @@ package kh.gov.mptc.koklim.ecommerce.order.messaging.publisher;
 import kh.gov.mptc.koklim.ecommerce.order.domain.event.OrderCreatedEvent;
 import kh.gov.mptc.koklim.ecommerce.order.domain.port.ouput.publisher.OrderCreatedMessagePublisher;
 import kh.gov.mptc.koklim.ecommerce.rocketmq.producer.RocketMQProducer;
+import kh.gov.mptc.koklim.ecommerce.rocketmq.producer.model.PaymentOrderStatus;
 import kh.gov.mptc.koklim.ecommerce.rocketmq.producer.model.PaymentRequestModel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,8 +25,11 @@ public class OrderCreatedRocketMQPublisher implements OrderCreatedMessagePublish
         log.info("Order created event published: {}", domainEvent);
         // map domain event (OrderCreatedEvent) to contract model (PaymentRequestModel)
 
-        PaymentRequestModel paymentRequestModel = PaymentRequestModel.builder().orderId(orderId)
-                .customerId(domainEvent.getOrder().getCustomerId().value().toString()).build();
+        PaymentRequestModel paymentRequestModel = PaymentRequestModel.builder()
+                .orderId(orderId)
+                .customerId(domainEvent.getOrder().getCustomerId().value().toString())
+                .paymentOrderStatus(PaymentOrderStatus.PENDING)
+                .build();
 
         Message<PaymentRequestModel> message = MessageBuilder.withPayload(paymentRequestModel)
                 .setHeader(MessageConst.PROPERTY_KEYS, "created")

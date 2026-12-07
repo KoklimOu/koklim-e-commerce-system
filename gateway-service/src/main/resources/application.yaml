@@ -57,8 +57,6 @@ spring:
       discovery:
         namespace: ${spring.profiles.active}
         ip: 127.0.0.1
-      username: nacos
-      password: qwer
       server-addr: 127.0.0.1:8848
     sentinel:
       transport:
@@ -131,3 +129,7 @@ springdoc:
     #enabled: false
   #api-docs:
     #enabled: false
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: ${spring.application.name}-group
