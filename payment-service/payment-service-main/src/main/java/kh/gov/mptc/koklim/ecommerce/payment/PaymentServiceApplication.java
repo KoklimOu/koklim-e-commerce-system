@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @EnableJpaRepositories(basePackages = "kh.gov.mptc.koklim.ecommerce.payment.persistence")
 @EntityScan(basePackages = "kh.gov.mptc.koklim.ecommerce.payment.persistence")
-@SpringBootApplication(scanBasePackages = "kh.gov.mptc.koklim.ecommerce.payment.persistence")
+@SpringBootApplication
 public class PaymentServiceApplication {
     public static void main(String[] args) {
         SpringApplication.run(PaymentServiceApplication.class, args);

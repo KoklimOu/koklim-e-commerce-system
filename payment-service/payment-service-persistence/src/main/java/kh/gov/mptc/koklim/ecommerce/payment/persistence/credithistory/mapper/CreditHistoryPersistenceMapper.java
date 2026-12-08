@@ -11,11 +11,13 @@ public interface CreditHistoryPersistenceMapper {
     @Mapping(source = "id.value", target = "id")
     @Mapping(source = "customerId.value", target = "customerId")
     @Mapping(source = "amount.amount", target = "amount")
+    @Mapping(source = "transactionType", target = "type")
     CreditHistoryEntity creditHistoryToCreditHistoryEntity(CreditHistory creditHistory);
 
     @Mapping(target = "creditHistoryId.value", source = "id")
     @Mapping(target = "customerId.value", source = "customerId")
     @Mapping(target = "amount.amount", source = "amount")
+    @Mapping(target = "transactionType", source = "type")
     CreditHistory creditHistoryEntityToCreditHistory(CreditHistoryEntity creditHistoryEntity);
 
 }

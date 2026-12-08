@@ -25,7 +25,8 @@ public interface OrderPersistenceMapper {
     @Mapping(source = "failureMessages", target = "failureMessages", qualifiedByName = "mapFailureMessages")
     OrderEntity orderToOrderEntity(Order order);
 
-    @Mapping(target = "id", expression = "java(UUID.randomUUID())")
+    // Keep the existing address id when re-saving a loaded order; only new orders get a fresh id.
+    @Mapping(target = "id", expression = "java(deliveryAddress.id() != null ? deliveryAddress.id() : UUID.randomUUID())")
     OrderAddressEntity deliveryAddressToOrderAddressEntity(StreetAddress deliveryAddress);
 
     @Named("mapFailureMessages")
@@ -47,6 +48,7 @@ public interface OrderPersistenceMapper {
     @Mapping(target = "price.amount", source = "price")
     @Mapping(target = "trackingId.value", source = "trackingId")
     @Mapping(target = "failureMessages", source = "failureMessages", qualifiedByName = "mapFailureMessagesToList")
+    @Mapping(target = "deliveryAddress", source = "orderAddress")
     Order orderEntityToOrder(OrderEntity orderEntity);
 
     // Issue Map List<OrderItemEntity> to List<OrderItem>

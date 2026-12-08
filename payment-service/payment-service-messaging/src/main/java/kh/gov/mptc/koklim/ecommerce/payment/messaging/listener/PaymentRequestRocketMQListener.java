@@ -15,7 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Slf4j
 @Component
 @RocketMQMessageListener(
-        topic = "ecommerce_payment",
+        topic = "ecommerce_order",
         consumerGroup = "${spring.application.name}-group"
 )
 public class PaymentRequestRocketMQListener extends RocketMQConsumer<PaymentRequestModel> {
