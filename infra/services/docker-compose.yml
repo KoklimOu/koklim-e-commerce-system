@@ -1,0 +1,21 @@
+services:
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+
+    container_name: user-service
+
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce_pg:5432/db_user
+      SPRING_CLOUD_NACOS_SERVER_ADDR: nacos-server:8848
+
+    ports:
+      - "8554:8080"
+
+    networks:
+      - ecommerce-net
+
+networks:
+  ecommerce-net:
+    external: true
