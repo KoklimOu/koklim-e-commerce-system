@@ -78,6 +78,17 @@
             <artifactId>sentinel-datasource-nacos</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Shared OpenTelemetry setup (logs, traces, metrics over OTLP) -->
+        <dependency>
+            <groupId>kh.gov.mptc.koklim</groupId>
+            <artifactId>common-starter</artifactId>
+        </dependency>
     </dependencies>
 
     <build>

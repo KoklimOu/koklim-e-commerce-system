@@ -46,6 +46,32 @@
             <groupId>kh.gov.mptc.koklim</groupId>
             <artifactId>business-service-persistence</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>io.micrometer</groupId>
+            <artifactId>micrometer-registry-prometheus</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- Shared OpenTelemetry setup (logs, traces, metrics over OTLP) -->
+        <dependency>
+            <groupId>kh.gov.mptc.koklim</groupId>
+            <artifactId>common-starter</artifactId>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

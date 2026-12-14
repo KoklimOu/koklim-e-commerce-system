@@ -1,0 +1,4 @@
+# LOCAL ONLY - git ignores this file. Loaded automatically on top of application.yaml.
+keycloak:
+  admin:
+    client-secret: y27tteT56ISgttjVQD7sqU4IOWIGejbSfbSitESZgUyPrW8XqCBYFN6STZMeC37OrXDZw1pT1eyc0GZRYzuyEs

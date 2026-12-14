@@ -16,6 +16,7 @@ public class SecurityConfiguration {
         // 1. Endpoints (secured, policy, permit)
         http.authorizeHttpRequests(endpoint -> endpoint
                 .requestMatchers("/nacos/config", "/v3/api-docs/**").permitAll()
+                .requestMatchers("/actuator/health/**", "/actuator/prometheus").permitAll()
                 .anyRequest().authenticated()
         );
 

@@ -1,0 +1,407 @@
+{
+  "info": {
+    "name": "E-Commerce System",
+    "description": "One collection for every service in koklim-e-commerce-system. Each service has its own folder and its own base-URL variable, and requests go straight to the service, not through the gateway.\n\n| Service | Variable | Default |\n|---|---|---|\n| order-service | `orderUrl` | http://localhost:8550 |\n| customer-service | `customerUrl` | http://localhost:8551 |\n\nAuth: run **Auth / Get Access Token** first. It saves `access_token`, which every request sends as its Bearer token, and `userId` (the `sub` claim, which is the user's Keycloak id). Tokens come from the Keycloak realm in `spring.security.oauth2.resourceserver.jwt.issuer-uri` (http://localhost:8888/realms/ecommerce in the dev profile).\n\n- order-service: every endpoint needs the token except GET /nacos/config.\n- customer-service: no Spring Security yet, so the token is sent but not checked.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "orderUrl", "value": "http://localhost:8550", "type": "string" },
+    { "key": "customerUrl", "value": "http://localhost:8551", "type": "string" },
+    { "key": "keycloakUrl", "value": "http://localhost:8888", "type": "string" },
+    { "key": "realm", "value": "ecommerce", "type": "string" },
+    { "key": "client_id", "value": "ecommerce-postman", "type": "string" },
+    { "key": "client_secret", "value": "", "type": "string" },
+    { "key": "username", "value": "testuser", "type": "string" },
+    { "key": "password", "value": "Passw0rd!", "type": "string" },
+    { "key": "access_token", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "customerId", "value": "", "type": "string" },
+    { "key": "seedCustomerId", "value": "8e44ec0f-8072-453b-b0aa-7c82beb2009b", "type": "string" },
+    { "key": "seedBusinessId", "value": "e5da57c8-4d5e-4c9c-9af1-422d4344f93b", "type": "string" },
+    { "key": "seedProductId", "value": "798c9028-7857-47e4-b8e2-64171eb58036", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{access_token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Get Access Token (Keycloak)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/x-www-form-urlencoded" }
+            ],
+            "auth": { "type": "noauth" },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                { "key": "grant_type", "value": "password", "type": "text" },
+                { "key": "client_id", "value": "{{client_id}}", "type": "text" },
+                { "key": "client_secret", "value": "{{client_secret}}", "type": "text" },
+                { "key": "username", "value": "{{username}}", "type": "text" },
+                { "key": "password", "value": "{{password}}", "type": "text" }
+              ]
+            },
+            "url": {
+              "raw": "{{keycloakUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+              "host": ["{{keycloakUrl}}"],
+              "path": ["realms", "{{realm}}", "protocol", "openid-connect", "token"]
+            },
+            "description": "Requests a password-grant token from Keycloak. Fill in the client_id, client_secret, username and password collection variables for your dev realm first.\n\nWhen it succeeds, it saves:\n- `access_token`: the Bearer token for every other request.\n- `userId`: the token's `sub` claim. This is the user's Keycloak id, the same id user-service returns from /api/users/{id}. Customers / Create Customer uses it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', body.access_token);",
+                  "    pm.test('access_token saved', function () {",
+                  "        pm.expect(body.access_token).to.be.a('string');",
+                  "    });",
+                  "",
+                  "    // The JWT payload's `sub` is the Keycloak user id, which user-service uses as its user id.",
+                  "    try {",
+                  "        const payload = JSON.parse(atob(body.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "        if (payload.sub) {",
+                  "            pm.collectionVariables.set('userId', payload.sub);",
+                  "        }",
+                  "    } catch (e) {",
+                  "        console.warn('Could not read sub from access token: ' + e);",
+                  "    }",
+                  "} else {",
+                  "    pm.test('token request failed', function () {",
+                  "        pm.expect.fail('Status ' + pm.response.code + ': ' + pm.response.text());",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "description": "customer-service (kh.gov.mptc.koklim.ecommerce.customer), base path /api/customers, default port 8551.\n\nTo run the folder in order: Create, Get, List, Update, Deactivate, Delete. Create Customer saves the new id into `customerId`, and the requests after it use that id.\n\nErrors: every CustomerDomainException (not found, duplicate username or email, user not found, already deactivated, and so on) comes back as **500** with a RestApiErrorResponse body. That's how CustomerGlobalExceptionHandler is written; it isn't a fault in the collection. Bean-validation failures on the request body return 400.",
+      "item": [
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"username\": \"customer{{runTag}}\",\n  \"familyName\": \"Sok\",\n  \"givenName\": \"Dara\",\n  \"email\": \"customer{{runTag}}@example.com\",\n  \"phoneNumber\": \"+85512345678\"\n}"
+            },
+            "url": {
+              "raw": "{{customerUrl}}/api/customers",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers"]
+            },
+            "description": "Creates a customer and returns 201 with { \"customerId\": <uuid> }.\n\nBody (CustomerCreateRequest):\n- userId: required. Must be a user that exists in user-service; customer-service checks it over Feign first. It's filled in from the token by Auth / Get Access Token.\n- username: required, must be unique.\n- email: required, must be a valid email and unique.\n- familyName, givenName, phoneNumber: optional.\n\nThe pre-request script sets a fresh `runTag` on every run, so the username and email never clash with an earlier run."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Unique suffix so username/email don't collide with earlier runs.",
+                  "pm.variables.set('runTag', Date.now().toString());",
+                  "if (!pm.collectionVariables.get('userId')) {",
+                  "    console.warn('userId is empty - run Auth / Get Access Token first, or set userId by hand.');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has customerId', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('customerId');",
+                  "    pm.collectionVariables.set('customerId', body.customerId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{customerUrl}}/api/customers/{{customerId}}",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
+            },
+            "description": "Returns one customer as CustomerResponse { id, familyName, givenName, email, phoneNumber }. The read goes through the Redis cache (findByIdWithCache). An unknown id returns 500 \"Customer not found\"."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns the requested customer', function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('customerId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Customers (paged)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{customerUrl}}/api/customers?page=0&size=25",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers"],
+              "query": [
+                { "key": "page", "value": "0", "description": "Zero-based page number (default 0)" },
+                { "key": "size", "value": "25", "description": "Page size (default 25)" }
+              ]
+            },
+            "description": "Returns a PageResponse<CustomerResponse>: { items[], page, size, totalPages, totalElements, hasNext }."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Has paged shape', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('items').that.is.an('array');",
+                  "    pm.expect(body).to.include.keys('page', 'size', 'totalPages', 'totalElements', 'hasNext');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"familyName\": \"Sok\",\n  \"givenName\": \"Dara (updated)\",\n  \"email\": \"customer{{runTag}}.updated@example.com\",\n  \"phoneNumber\": \"+85598765432\"\n}"
+            },
+            "url": {
+              "raw": "{{customerUrl}}/api/customers/{{customerId}}",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
+            },
+            "description": "Replaces the customer's profile fields and returns 200 with { \"customerId\": <uuid> }.\n\nBody (CustomerUpdateRequest): email is required and must be a valid email; familyName, givenName and phoneNumber are optional. The username and userId can't be changed. Updating a deactivated customer returns 500 \"Customer can not be updated\"."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('runTag', Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has customerId', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('customerId');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{customerUrl}}/api/customers/{{customerId}}/deactivate",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers", "{{customerId}}", "deactivate"]
+            },
+            "description": "Marks the customer as deactivated and returns 204 No Content. Calling it again returns 500 \"Customer is already deactivated\"."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{customerUrl}}/api/customers/{{customerId}}",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers", "{{customerId}}"]
+            },
+            "description": "Hard-deletes the customer row and returns 204 No Content."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 204 No Content', function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Check User (via user-service)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{customerUrl}}/api/customers/check-user/{{userId}}",
+              "host": ["{{customerUrl}}"],
+              "path": ["api", "customers", "check-user", "{{userId}}"]
+            },
+            "description": "A debug endpoint. customer-service calls user-service GET /api/users/{id} through its Feign client (UserFeignClient) and returns the UserResponse { id, familyName, givenName, gender, birthday, mobilePhone, address }. It's a quick way to check that the Feign/Nacos link to user-service works before you create a customer. If user-service is down, the Sentinel fallback (UserFeignClientFallback) handles the call."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{seedCustomerId}}\",\n  \"businessId\": \"{{seedBusinessId}}\",\n  \"orderAddress\": {\n    \"street\": \"123 Main St\",\n    \"postalCode\": \"12000\",\n    \"city\": \"Phnom Penh\"\n  },\n  \"items\": [\n    {\n      \"productId\": \"{{seedProductId}}\",\n      \"quantity\": 1,\n      \"price\": 120.00,\n      \"subTotal\": 120.00\n    }\n  ],\n  \"price\": 120.00\n}"
+            },
+            "url": {
+              "raw": "{{orderUrl}}/api/v1/orders",
+              "host": ["{{orderUrl}}"],
+              "path": ["api", "v1", "orders"]
+            },
+            "description": "Creates an order. Requires a valid Bearer token (see Auth folder). Body maps to OrderCreateRequest: customerId, businessId, orderAddress{street,postalCode,city}, items[{productId,quantity,price,subTotal}], price are all required. Returns 201 with { \"orderId\": <uuid> }.\n\ncustomerId/businessId/productId must already exist in order-service's own local read-model (populated via events from customer-service/business-service) — random GUIDs will fail with a 400 \"Could not find customer/business with ID\" error. The seedCustomerId/seedBusinessId/seedProductId variables below point at rows actually seeded in db_order (testcustomer01 / active business / Office Chair @ $120.00)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has orderId', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('orderId');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nacos Config (order-service)",
+      "item": [
+        {
+          "name": "Get Config (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{orderUrl}}/nacos/config",
+              "host": ["{{orderUrl}}"],
+              "path": ["nacos", "config"]
+            },
+            "description": "Permit-all endpoint exposing NacosConfigProps (serviceName, serviceBasicInfo, serviceVersion) pulled live from Nacos config. No auth required."
+          }
+        },
+        {
+          "name": "Get Config (secured)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{orderUrl}}/nacos/config/secured",
+              "host": ["{{orderUrl}}"],
+              "path": ["nacos", "config", "secured"]
+            },
+            "description": "Same payload as the public endpoint plus the caller's raw access token, echoed back. Requires a valid Bearer token."
+          }
+        }
+      ]
+    }
+  ]
+}

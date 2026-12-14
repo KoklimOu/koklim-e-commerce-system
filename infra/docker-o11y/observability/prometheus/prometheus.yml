@@ -1,0 +1,16 @@
+global:
+  scrape_interval:     5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: 'ecommerce-services'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets:
+          - 'user-service:8080'
+          - 'order-service:8080'
+          - 'customer-service:8080'
+          - 'business-service:8080'
+          - 'payment-service:8080'
+          - 'notification-service:8080'
+          - 'gateway-service:8080'

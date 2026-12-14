@@ -1,21 +1,136 @@
+# Every service runs on 8080 inside its container (see each Dockerfile) and is
+# published on its usual host port from infra/README.md.
+# Inside a container "localhost" is the container itself, so every localhost
+# address from application.yaml is overridden here with a container name on
+# ecommerce-net.
+
+x-common-env: &common-env
+  SPRING_CLOUD_NACOS_SERVER_ADDR: ecommerce-nacos:8848
+  # Empty = register the container's own IP in Nacos instead of 127.0.0.1,
+  # so the gateway can reach each service across the network.
+  SPRING_CLOUD_NACOS_DISCOVERY_IP: ""
+  ROCKETMQ_NAMESERVER: ecommerce-rmqnamesrv:9876
+  MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus
+
 services:
   user-service:
     build:
       context: ./user-service
       dockerfile: Dockerfile
-
     container_name: user-service
-
     environment:
+      <<: *common-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce-postgres:5432/db_user
-      SPRING_CLOUD_NACOS_SERVER_ADDR: ecommerce-nacos:8848
-
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "*"
+      # OpenTelemetry → grafana-lgtm (application.yaml says localhost:4318)
+      MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm-ms:4318/v1/logs
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm-ms:4318/v1/traces
+      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://grafana-lgtm-ms:4318/v1/metrics
     ports:
       - "8554:8080"
+    networks:
+      - ecommerce-net
 
+  order-service:
+    build:
+      context: ./order-service
+    container_name: order-service
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce-postgres:5432/db_order
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://ecommerce-keycloak:8080/realms/ecommerce
+    ports:
+      - "8550:8080"
+    networks:
+      - ecommerce-net
+
+  customer-service:
+    build:
+      context: ./customer-service
+    container_name: customer-service
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce-postgres:5432/db_customer
+      SPRING_DATA_REDIS_HOST: ecommerce-redis
+    ports:
+      - "8551:8080"
+    networks:
+      - ecommerce-net
+
+  business-service:
+    build:
+      context: ./business-service
+    container_name: business-service
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce-postgres:5432/db_business
+    ports:
+      - "8552:8080"
+    networks:
+      - ecommerce-net
+
+  payment-service:
+    build:
+      context: ./payment-service
+    container_name: payment-service
+    environment:
+      <<: *common-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce-postgres:5432/db_payment
+    ports:
+      - "8553:8080"
+    networks:
+      - ecommerce-net
+
+  notification-service:
+    build:
+      context: ./notification-service
+    container_name: notification-service
+    environment:
+      <<: *common-env
+    ports:
+      - "8555:8080"
+    networks:
+      - ecommerce-net
+
+  gateway-service:
+    build:
+      context: ./gateway-service
+    container_name: gateway-service
+    environment:
+      <<: *common-env
+      SPRING_DATA_REDIS_HOST: ecommerce-redis
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,gateway,prometheus
+      # Map keys with dashes (sentinel-flow) can't be set through plain env
+      # vars, so these overrides go in as JSON.
+      # Keycloak: the gateway talks to it over the network, but the browser
+      # login page must stay on localhost:8888.
+      SPRING_APPLICATION_JSON: >-
+        {"spring":{"cloud":{"sentinel":{"datasource":{
+          "sentinel-flow":{"nacos":{"server-addr":"ecommerce-nacos:8848"}},
+          "sentinel-degrade":{"nacos":{"server-addr":"ecommerce-nacos:8848"}}}}},
+         "security":{"oauth2":{"client":{"provider":{"keycloak":{
+          "issuer-uri":"http://ecommerce-keycloak:8080/realms/ecommerce",
+          "authorization-uri":"http://localhost:8888/realms/ecommerce/protocol/openid-connect/auth"}}}}}}}
+    ports:
+      - "8585:8080"
+    networks:
+      - ecommerce-net
+
+  grafana-lgtm:
+    image: 'grafana/otel-lgtm'
+    container_name: grafana-lgtm-ms
+    ports:
+      - '33000:3000'
+      - '4317:4317'
+      - '4318:4318'
+    volumes:
+      - grafana-lgtm-data:/data
     networks:
       - ecommerce-net
 
 networks:
   ecommerce-net:
     external: true
+
+volumes:
+  grafana-lgtm-data:

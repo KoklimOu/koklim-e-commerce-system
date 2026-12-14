@@ -33,3 +33,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### docker-o11y: MinIO (Loki storage) data ###
+/infra/docker-o11y/**/.data/
+/infra/services/**/*.jar
