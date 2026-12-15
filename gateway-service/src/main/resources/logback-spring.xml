@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Logs go to the console as before, and also to OpenTelemetry, which
-     exports them over OTLP (see management.opentelemetry.logging in
-     application.yaml). The appender is connected to the SDK at startup by
-     ObservabilityAutoConfiguration (common-starter). -->
+     exports them over OTLP (management.opentelemetry.logging in
+     application.yaml). OpenTelemetryLoggingConfig connects this appender to
+     the SDK once the app is ready. -->
 <configuration>
     <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
     <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>

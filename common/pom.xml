@@ -12,7 +12,6 @@
     <artifactId>common</artifactId>
     <packaging>pom</packaging>
     <modules>
-        <module>common-starter</module>
         <module>common-domain</module>
         <module>common-restapi</module>
         <module>common-persistence</module>

@@ -84,10 +84,17 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Shared OpenTelemetry setup (logs, traces, metrics over OTLP) -->
+        <!-- OpenTelemetry: creates traces and metrics and exports them over OTLP.
+             Version managed by Spring Boot. -->
         <dependency>
-            <groupId>kh.gov.mptc.koklim</groupId>
-            <artifactId>common-starter</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+        </dependency>
+        <!-- Bridge from Logback to OpenTelemetry, so log lines are exported too.
+             Version is set in the root pom (must match Boot's OTel SDK). -->
+        <dependency>
+            <groupId>io.opentelemetry.instrumentation</groupId>
+            <artifactId>opentelemetry-logback-appender-1.0</artifactId>
         </dependency>
     </dependencies>
 

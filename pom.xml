@@ -49,11 +49,6 @@
                 <artifactId>common-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>kh.gov.mptc.koklim</groupId>
-                <artifactId>common-starter</artifactId>
-                <version>${project.version}</version>
-            </dependency>
 
             <dependency>
                 <groupId>kh.gov.mptc.koklim</groupId>

@@ -11,6 +11,12 @@ x-common-env: &common-env
   SPRING_CLOUD_NACOS_DISCOVERY_IP: ""
   ROCKETMQ_NAMESERVER: ecommerce-rmqnamesrv:9876
   MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,info,prometheus
+  # OpenTelemetry → grafana-lgtm. Each service's application.yaml says
+  # localhost:4318, which inside a container is the service itself, so the
+  # data would be dropped.
+  MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm-ms:4318/v1/logs
+  MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm-ms:4318/v1/traces
+  MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://grafana-lgtm-ms:4318/v1/metrics
 
 services:
   user-service:
@@ -22,10 +28,6 @@ services:
       <<: *common-env
       SPRING_DATASOURCE_URL: jdbc:postgresql://ecommerce-postgres:5432/db_user
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "*"
-      # OpenTelemetry → grafana-lgtm (application.yaml says localhost:4318)
-      MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm-ms:4318/v1/logs
-      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://grafana-lgtm-ms:4318/v1/traces
-      MANAGEMENT_OTLP_METRICS_EXPORT_URL: http://grafana-lgtm-ms:4318/v1/metrics
     ports:
       - "8554:8080"
     networks:

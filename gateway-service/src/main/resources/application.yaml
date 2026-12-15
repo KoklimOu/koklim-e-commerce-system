@@ -3,6 +3,8 @@ server:
 
 
 spring:
+  reactor:
+    context-propagation: auto
   application:
     name: gateway-service
   profiles:
@@ -100,6 +102,32 @@ spring:
             redirect-uri: http://localhost:8585/login/oauth2/code/ecommerce-postman
 
 management:
+  # OpenTelemetry: send logs, traces and metrics to grafana-lgtm over OTLP.
+  # localhost:4318 works when the service runs on the Mac; in Docker the
+  # endpoints are overridden by env vars (infra/services/docker-compose.yml).
+  opentelemetry:
+    resource-attributes:
+      "[service.name]": ${spring.application.name}
+      "[deployment.environment]": development
+    logging:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/logs
+    tracing:
+      export:
+        otlp:
+          endpoint: http://localhost:4318/v1/traces
+  tracing:
+    sampling:
+      probability: 1.0 # trace every request (fine for local dev)
+  otlp:
+    metrics:
+      export:
+        url: http://localhost:4318/v1/metrics
+        step: 10s
+  metrics:
+    tags:
+      application: ${spring.application.name}
   endpoints:
     web:
       exposure:
