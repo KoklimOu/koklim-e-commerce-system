@@ -37,3 +37,7 @@ build/
 ### docker-o11y: MinIO (Loki storage) data ###
 /infra/docker-o11y/**/.data/
 /infra/services/**/*.jar
+
+### Local-only secrets (Spring loads config/application.yaml over application.yaml) ###
+**/src/main/resources/config/application*.yaml
+**/src/main/resources/config/application*.yml
