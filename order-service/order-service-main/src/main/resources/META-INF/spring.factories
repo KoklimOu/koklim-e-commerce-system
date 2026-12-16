@@ -1,0 +1,1 @@
+org.springframework.boot.EnvironmentPostProcessor=kh.gov.mptc.koklim.ecommerce.order.seata.SeataBoot4EnvironmentPostProcessor

@@ -10,7 +10,9 @@ services:
     ports:
       - "8432:5432"
     volumes:
-      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./postgres/02-seata.sql:/docker-entrypoint-initdb.d/02-seata.sql:ro
+      - ./seata/seata-server/db/postgresql.sql:/seata-db/postgresql.sql:ro
       - pgdata:/var/lib/postgresql/data
     networks:
       - ecommerce-net
@@ -97,6 +99,42 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+
+  seata-naming-server:
+    image: apache/seata-naming-server:2.6.0.jdk25
+    container_name: seata-naming-server
+    hostname: seata-naming-server
+    ports:
+      - "38081:8081"            # Web UI + registry
+    environment:
+      - SERVER_PORT=8081
+      - TZ=Asia/Shanghai
+      - CONSOLE_USER_USERNAME=admin
+      - CONSOLE_USER_PASSWORD=qwer
+    restart: unless-stopped
+    networks:
+      - ecommerce-net
+
+  seata-server:
+    image: apache/seata-server:2.6.0
+    container_name: seata-server
+    depends_on:
+      postgres:
+        condition: service_healthy   # store.mode=db keeps sessions in db_order
+      seata-naming-server:
+        condition: service_started
+    ports:
+      - "8091:8091"
+    environment:
+      - STORE_MODE=db
+      - SEATA_PORT=8091
+      - TZ=Asia/Shanghai
+    volumes:
+      - ./seata/seata-server/resources:/seata-server/resources
+      - ./seata/sessionStore:/seata-server/sessionStore
+    restart: unless-stopped
+    networks:
+      - ecommerce-net
 
 volumes:
   pgdata:

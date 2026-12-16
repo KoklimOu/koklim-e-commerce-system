@@ -29,6 +29,6 @@ seata:
       datasource: druid
       db-type: postgresql
       driver-class-name: org.postgresql.Driver
-      url: jdbc:postgresql://ecommerce_pg:5432/db_order
+      url: jdbc:postgresql://ecommerce-postgres:5432/db_order
       user: ecommerce_usr
       password: qwerqwer
