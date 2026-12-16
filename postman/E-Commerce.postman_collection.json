@@ -1,12 +1,14 @@
 {
   "info": {
     "name": "E-Commerce System",
-    "description": "One collection for every service in koklim-e-commerce-system. Each service has its own folder and its own base-URL variable, and requests go straight to the service, not through the gateway.\n\n| Service | Variable | Default |\n|---|---|---|\n| order-service | `orderUrl` | http://localhost:8550 |\n| customer-service | `customerUrl` | http://localhost:8551 |\n\nAuth: run **Auth / Get Access Token** first. It saves `access_token`, which every request sends as its Bearer token, and `userId` (the `sub` claim, which is the user's Keycloak id). Tokens come from the Keycloak realm in `spring.security.oauth2.resourceserver.jwt.issuer-uri` (http://localhost:8888/realms/ecommerce in the dev profile).\n\n- order-service: every endpoint needs the token except GET /nacos/config.\n- customer-service: no Spring Security yet, so the token is sent but not checked.",
+    "description": "One collection for every service in koklim-e-commerce-system. Each service has its own folder and its own base-URL variable. Requests go through gateway-service (`gatewayUrl`, port 8585). The gateway's Nacos discovery locator routes `/<service-id>/**` to that service and removes the prefix, so `{{customerUrl}}/api/customers` becomes customer-service's `/api/customers`.\n\n| Service | Variable | Default (through gateway) | Direct, to bypass the gateway |\n|---|---|---|---|\n| order-service | `orderUrl` | `{{gatewayUrl}}/order-service` | http://localhost:8550 |\n| customer-service | `customerUrl` | `{{gatewayUrl}}/customer-service` | http://localhost:8551 |\n| user-service | `userUrl` | `{{gatewayUrl}}/user-service` | http://localhost:8554 |\n\nGateway notes:\n- A service has a gateway route only while it's registered in Nacos. If it isn't running, `/<service-id>/...` falls through to the gateway's catch-all `vuejs` route (http://[::1]:5173) and fails there. Start the service, or set its variable to the direct URL.\n- Your Bearer token passes through the gateway unchanged. TokenRelay only replaces it when there's a browser login session, and Postman has none.\n- Get Access Token calls Keycloak directly (`keycloakUrl`), because Keycloak isn't behind the gateway.\n\nSuggested order: **Auth / Get Access Token**, then **Users / Create User**, then the **Customers** folder.\n\n- Get Access Token saves `access_token`, which every request sends as its Bearer token.\n- Create User saves `userId`. Create Customer needs a user that exists in user-service, meaning both in Keycloak and in user-service's own `db_user` table. Only user-service's POST /api/users creates both. A Keycloak login on its own (testuser from the realm import, for example) is NOT a user-service user.\n\nTokens come from the Keycloak realm in `spring.security.oauth2.resourceserver.jwt.issuer-uri` (http://localhost:8888/realms/ecommerce in the dev profile).\n\n- order-service: every endpoint needs the token except GET /nacos/config.\n- customer-service: no Spring Security yet, so the token is sent but not checked.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "orderUrl", "value": "http://localhost:8550", "type": "string" },
-    { "key": "customerUrl", "value": "http://localhost:8551", "type": "string" },
+    { "key": "gatewayUrl", "value": "http://localhost:8585", "type": "string" },
+    { "key": "orderUrl", "value": "{{gatewayUrl}}/order-service", "type": "string" },
+    { "key": "customerUrl", "value": "{{gatewayUrl}}/customer-service", "type": "string" },
+    { "key": "userUrl", "value": "{{gatewayUrl}}/user-service", "type": "string" },
     { "key": "keycloakUrl", "value": "http://localhost:8888", "type": "string" },
     { "key": "realm", "value": "ecommerce", "type": "string" },
     { "key": "client_id", "value": "ecommerce-postman", "type": "string" },
@@ -53,7 +55,7 @@
               "host": ["{{keycloakUrl}}"],
               "path": ["realms", "{{realm}}", "protocol", "openid-connect", "token"]
             },
-            "description": "Requests a password-grant token from Keycloak. Fill in the client_id, client_secret, username and password collection variables for your dev realm first.\n\nWhen it succeeds, it saves:\n- `access_token`: the Bearer token for every other request.\n- `userId`: the token's `sub` claim. This is the user's Keycloak id, the same id user-service returns from /api/users/{id}. Customers / Create Customer uses it."
+            "description": "Requests a password-grant token from Keycloak. Fill in the client_id, client_secret, username and password collection variables for your dev realm first.\n\nWhen it succeeds, it saves `access_token`, the Bearer token for every other request. It does not set `userId`: the logged-in Keycloak user usually doesn't exist in user-service. Use Users / Create User for that."
           },
           "event": [
             {
@@ -67,16 +69,6 @@
                   "    pm.test('access_token saved', function () {",
                   "        pm.expect(body.access_token).to.be.a('string');",
                   "    });",
-                  "",
-                  "    // The JWT payload's `sub` is the Keycloak user id, which user-service uses as its user id.",
-                  "    try {",
-                  "        const payload = JSON.parse(atob(body.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));",
-                  "        if (payload.sub) {",
-                  "            pm.collectionVariables.set('userId', payload.sub);",
-                  "        }",
-                  "    } catch (e) {",
-                  "        console.warn('Could not read sub from access token: ' + e);",
-                  "    }",
                   "} else {",
                   "    pm.test('token request failed', function () {",
                   "        pm.expect.fail('Status ' + pm.response.code + ': ' + pm.response.text());",
@@ -90,8 +82,90 @@
       ]
     },
     {
+      "name": "Users",
+      "description": "user-service (kh.gov.mptc.koklim.ecommerce.user), base path /api/users. Through the gateway at /user-service; direct port 8554. No Spring Security yet, so the token is sent but not checked.\n\nA user-service user lives in two places: Keycloak (login, names) and user-service's own `db_user.users` table. GET /api/users/{id} looks in the table first, so a user who exists only in Keycloak (like testuser from the realm import) returns 404.\n\nKeycloak runs with no volume and the realm file gives users no fixed ids. After the Keycloak container is recreated, users created earlier still have rows in db_user but are gone from Keycloak. Just create a new one.",
+      "item": [
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user{{runTag}}\",\n  \"email\": \"user{{runTag}}@example.com\",\n  \"familyName\": \"Sok\",\n  \"givenName\": \"Dara\",\n  \"password\": \"Passw0rd!\",\n  \"confirmedPassword\": \"Passw0rd!\",\n  \"roleName\": \"CUSTOMER\"\n}"
+            },
+            "url": {
+              "raw": "{{userUrl}}/api/users",
+              "host": ["{{userUrl}}"],
+              "path": ["api", "users"]
+            },
+            "description": "Creates the user in Keycloak (with this password and role) and saves the matching row in db_user. Returns 201 with UserResponse { id, familyName, givenName, ... }.\n\nBody (UserCreateRequest): every field is required. password and confirmedPassword must match. roleName must be a realm role (CUSTOMER or ADMIN); use commas for several roles.\n\nThe pre-request script sets a fresh `runTag`, so the username and email are new on every run. The test script saves the new id into `userId` for Customers / Create Customer."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Unique suffix so username/email don't collide with earlier runs.",
+                  "pm.variables.set('runTag', Date.now().toString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Response has id, saved as userId', function () {",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('id').that.is.a('string');",
+                  "    pm.collectionVariables.set('userId', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{userUrl}}/api/users/{{userId}}",
+              "host": ["{{userUrl}}"],
+              "path": ["api", "users", "{{userId}}"]
+            },
+            "description": "The same lookup customer-service makes over Feign before it creates a customer. A 200 here means Create Customer will find this user. A 404 means the user is missing from db_user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns the requested user', function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('userId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Customers",
-      "description": "customer-service (kh.gov.mptc.koklim.ecommerce.customer), base path /api/customers, default port 8551.\n\nTo run the folder in order: Create, Get, List, Update, Deactivate, Delete. Create Customer saves the new id into `customerId`, and the requests after it use that id.\n\nErrors: every CustomerDomainException (not found, duplicate username or email, user not found, already deactivated, and so on) comes back as **500** with a RestApiErrorResponse body. That's how CustomerGlobalExceptionHandler is written; it isn't a fault in the collection. Bean-validation failures on the request body return 400.",
+      "description": "customer-service (kh.gov.mptc.koklim.ecommerce.customer), base path /api/customers. Through the gateway at /customer-service; direct port 8551.\n\nRun **Users / Create User** first: it sets `userId`, which Create Customer needs.\n\nTo run the folder in order: Create, Get, List, Update, Deactivate, Delete. Create Customer saves the new id into `customerId`, and the requests after it use that id.\n\nErrors: every CustomerDomainException (not found, duplicate username or email, user not found, already deactivated, and so on) comes back as **500** with a RestApiErrorResponse body. That's how CustomerGlobalExceptionHandler is written; it isn't a fault in the collection. Bean-validation failures on the request body return 400.",
       "item": [
         {
           "name": "Create Customer",
@@ -109,7 +183,7 @@
               "host": ["{{customerUrl}}"],
               "path": ["api", "customers"]
             },
-            "description": "Creates a customer and returns 201 with { \"customerId\": <uuid> }.\n\nBody (CustomerCreateRequest):\n- userId: required. Must be a user that exists in user-service; customer-service checks it over Feign first. It's filled in from the token by Auth / Get Access Token.\n- username: required, must be unique.\n- email: required, must be a valid email and unique.\n- familyName, givenName, phoneNumber: optional.\n\nThe pre-request script sets a fresh `runTag` on every run, so the username and email never clash with an earlier run."
+            "description": "Creates a customer and returns 201 with { \"customerId\": <uuid> }.\n\nBody (CustomerCreateRequest):\n- userId: required. Must be a user that exists in user-service; customer-service checks it over Feign first. Users / Create User fills it in. If the user isn't there, the response is 500 \"User not found\". If customer-service can't reach user-service, it's 500 \"User service is unavailable now, please try again!\".\n- username: required, must be unique.\n- email: required, must be a valid email and unique.\n- familyName, givenName, phoneNumber: optional.\n\nThe pre-request script sets a fresh `runTag` on every run, so the username and email never clash with an earlier run."
           },
           "event": [
             {
@@ -120,7 +194,7 @@
                   "// Unique suffix so username/email don't collide with earlier runs.",
                   "pm.variables.set('runTag', Date.now().toString());",
                   "if (!pm.collectionVariables.get('userId')) {",
-                  "    console.warn('userId is empty - run Auth / Get Access Token first, or set userId by hand.');",
+                  "    console.warn('userId is empty - run Users / Create User first, or set userId by hand.');",
                   "}"
                 ]
               }
@@ -313,7 +387,7 @@
               "host": ["{{customerUrl}}"],
               "path": ["api", "customers", "check-user", "{{userId}}"]
             },
-            "description": "A debug endpoint. customer-service calls user-service GET /api/users/{id} through its Feign client (UserFeignClient) and returns the UserResponse { id, familyName, givenName, gender, birthday, mobilePhone, address }. It's a quick way to check that the Feign/Nacos link to user-service works before you create a customer. If user-service is down, the Sentinel fallback (UserFeignClientFallback) handles the call."
+            "description": "A debug endpoint. customer-service calls user-service GET /api/users/{id} through its Feign client (UserFeignClient) and returns the UserResponse { id, familyName, givenName, gender, birthday, mobilePhone, address }. It's a quick way to check that the Feign/Nacos link to user-service works before you create a customer.\n\nFailures go through the Sentinel fallback (UserFeignClientFallbackFactory):\n- 404 \"User not found\": user-service answered, and there's no such user.\n- 503 \"User service is unavailable now...\": no usable answer (down, timeout, 5xx or a Sentinel block)."
           },
           "event": [
             {
