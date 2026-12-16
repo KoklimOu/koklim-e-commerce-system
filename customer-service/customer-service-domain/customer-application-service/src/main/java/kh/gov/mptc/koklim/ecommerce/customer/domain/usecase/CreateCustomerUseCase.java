@@ -1,6 +1,7 @@
 package kh.gov.mptc.koklim.ecommerce.customer.domain.usecase;
 
 import kh.gov.mptc.koklim.ecommerce.customer.client.dto.UserResponse;
+import kh.gov.mptc.koklim.ecommerce.customer.client.exception.UserNotFoundException;
 import kh.gov.mptc.koklim.ecommerce.customer.client.exception.UserServiceUnavailableException;
 import kh.gov.mptc.koklim.ecommerce.customer.client.feign.UserFeignClient;
 import kh.gov.mptc.koklim.ecommerce.customer.domain.dto.CreateCustomerCommand;
@@ -12,7 +13,6 @@ import kh.gov.mptc.koklim.ecommerce.customer.domain.exception.CustomerDomainExce
 import kh.gov.mptc.koklim.ecommerce.customer.domain.mapper.CustomerDomainMapper;
 import kh.gov.mptc.koklim.ecommerce.customer.domain.port.output.CustomerRepository;
 import kh.gov.mptc.koklim.ecommerce.customer.domain.service.CustomerDomainService;
-import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -34,10 +34,12 @@ public class CreateCustomerUseCase {
         log.info("Execute CreateCustomerUseCase : {}", createCustomerCommand);
 
         // ACL - verify user with user-service
+        // Sentinel routes every Feign failure through UserFeignClientFallbackFactory,
+        // which turns it into one of these two exceptions (a raw FeignException never reaches here).
         try {
             UserResponse userResponse = userFeignClient.getById(createCustomerCommand.userId());
             log.info("User found: {}", userResponse);
-        } catch (FeignException.NotFound e) {
+        } catch (UserNotFoundException e) {
             throw new CustomerDomainException("User not found");
         } catch (UserServiceUnavailableException e) {
             throw new CustomerDomainException(e.getMessage());
