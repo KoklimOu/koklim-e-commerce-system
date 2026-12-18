@@ -46,6 +46,12 @@
 
             <dependency>
                 <groupId>kh.gov.mptc.koklim</groupId>
+                <artifactId>common-saga</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>common-core</artifactId>
                 <version>${project.version}</version>
             </dependency>

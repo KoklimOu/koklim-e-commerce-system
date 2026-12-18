@@ -2,6 +2,7 @@ package kh.gov.mptc.koklim.ecommerce.order.restapi.controller;
 
 import kh.gov.mptc.koklim.ecommerce.order.domain.dto.CreateOrderCommand;
 import kh.gov.mptc.koklim.ecommerce.order.domain.dto.CreateOrderResult;
+import kh.gov.mptc.koklim.ecommerce.order.domain.port.input.CreateOrderInputPort;
 import kh.gov.mptc.koklim.ecommerce.order.domain.usecase.CreateOrderUseCase;
 import kh.gov.mptc.koklim.ecommerce.order.restapi.dto.OrderCreateRequest;
 import kh.gov.mptc.koklim.ecommerce.order.restapi.dto.OrderCreateResponse;
@@ -19,7 +20,7 @@ import java.util.UUID;
 public class OrderCommandController {
 
     // Declare required dependency
-    private final CreateOrderUseCase createOrderUseCase;
+    private final CreateOrderInputPort createOrderInputPort;
     private final OrderWebMapper orderWebMapper;
 
     @ResponseStatus(HttpStatus.CREATED)
@@ -32,7 +33,7 @@ public class OrderCommandController {
                 .orderCreateRequestToCreateOrderCommand(orderCreateRequest);
 
         // UseCase logic
-        CreateOrderResult createOrderResult = createOrderUseCase.execute(createOrderCommand);
+        CreateOrderResult createOrderResult = createOrderInputPort.execute(createOrderCommand);
 
         // Mapping logic
         return orderWebMapper.createOrderResultToOrderCreateResponse(createOrderResult);
