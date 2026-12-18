@@ -34,6 +34,8 @@
         <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
         <spring-cloud-alibaba.version>2025.1.0.0</spring-cloud-alibaba.version>
         <spring-cloud.version>2025.1.4</spring-cloud.version>
+        <rocketmq-client.version>5.3.0</rocketmq-client.version>
+        <okio.version>3.18.1</okio.version>
     </properties>
 
     <dependencyManagement>
@@ -173,6 +175,12 @@
 
             <dependency>
                 <groupId>kh.gov.mptc.koklim</groupId>
+                <artifactId>business-service-messaging</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>kh.gov.mptc.koklim</groupId>
                 <artifactId>payment-domain-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -246,6 +254,22 @@
                 <groupId>io.opentelemetry.instrumentation</groupId>
                 <artifactId>opentelemetry-logback-appender-1.0</artifactId>
                 <version>2.28.1-alpha</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-client</artifactId>
+                <version>${rocketmq-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-acl</artifactId>
+                <version>${rocketmq-client.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.squareup.okio</groupId>
+                <artifactId>okio-jvm</artifactId>
+                <version>${okio.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

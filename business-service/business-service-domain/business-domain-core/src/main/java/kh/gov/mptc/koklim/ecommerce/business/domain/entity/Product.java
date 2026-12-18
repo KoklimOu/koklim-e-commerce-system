@@ -1,5 +1,6 @@
 package kh.gov.mptc.koklim.ecommerce.business.domain.entity;
 
+import kh.gov.mptc.koklim.ecommerce.business.domain.exception.BusinessDomainException;
 import kh.gov.mptc.koklim.ecommerce.domain.entity.BaseEntity;
 import kh.gov.mptc.koklim.ecommerce.domain.valueobject.Money;
 import kh.gov.mptc.koklim.ecommerce.domain.valueobject.ProductId;
@@ -7,7 +8,7 @@ import kh.gov.mptc.koklim.ecommerce.domain.valueobject.ProductId;
 public class Product extends BaseEntity<ProductId> {
     private String name;
     private Money price;
-    private final int quantity;
+    private int quantity;
     private boolean available;
 
     private Product(Builder builder) {
@@ -42,6 +43,30 @@ public class Product extends BaseEntity<ProductId> {
         this.name = name;
         this.price = price;
         this.available = available;
+    }
+
+    public void reduceStock(int requestedQuantity) {
+        if (!available) {
+            throw new BusinessDomainException("Product " + getId().value() + " is not available");
+        }
+        if (requestedQuantity <= 0) {
+            throw new BusinessDomainException("Requested quantity must be positive");
+        }
+        if (quantity < requestedQuantity) {
+            throw new BusinessDomainException(
+                    "Insufficient stock for product " + getId().value()
+                            + ": available=" + quantity + ", requested=" + requestedQuantity);
+        }
+        this.quantity -= requestedQuantity;
+        this.available = this.quantity > 0;
+    }
+
+    public void restoreStock(int restoredQuantity) {
+        if (restoredQuantity <= 0) {
+            throw new BusinessDomainException("Restored quantity must be positive");
+        }
+        this.quantity += restoredQuantity;
+        this.available = true;
     }
 
     public static final class Builder {

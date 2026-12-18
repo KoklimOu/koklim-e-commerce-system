@@ -15,6 +15,7 @@
     <modules>
         <module>business-service-domain</module>
         <module>business-service-persistence</module>
+        <module>business-service-messaging</module>
         <module>business-service-main</module>
     </modules>
 
